@@ -1,0 +1,5 @@
+openai>=2,<3
+python-dotenv>=1,<2
+streamlit>=1.41,<2
+fastembed==0.8.1
+numpy>=1.26,<3
