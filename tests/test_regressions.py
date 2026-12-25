@@ -30,6 +30,28 @@ class RegressionTest(unittest.TestCase):
         self.result = agent.chat(self.db, self.state, text)
         return self.result["answer"]
 
+    def test_catalog_table_with_and_without_email(self):
+        for email in (None, evaluate.A):
+            with self.subTest(email=email):
+                self.state = agent.create_state()
+                if email:
+                    self.ask(email)
+                self.model.side_effect = [call("get_courses"), reply("Каталог курсов")]
+                self.ask("Покажи все курсы магазина в таблице")
+                tool = self.result["trace"][0]["tools"][0]
+                self.assertEqual(tool["name"], "get_courses")
+                self.assertEqual(len(tool["result"]), 10)
+                self.assertFalse(self.state["pending_action"])
+
+    def test_personal_table_uses_orders(self):
+        for question in ("Покажи все мои заказы в таблице", "Составь таблицу всех моих курсов"):
+            with self.subTest(question=question):
+                answer = self.ask(question)
+                self.model.assert_not_called()
+                self.assertEqual(self.result["trace"][0]["tools"][0]["name"], "get_orders")
+                for number in range(104, 110):
+                    self.assertIn(f"A-{number}", answer)
+
     def test_dates(self):
         answer = self.ask("Когда оплачен A-104 и когда оформлен возврат?")
         self.assertIn("оплаты 2026-06-20", answer)

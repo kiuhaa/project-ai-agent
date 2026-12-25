@@ -104,5 +104,11 @@ def named_courses(db, question):
 
 def summary_request(text):
     text = normalize(text)
+    # Для таблицы каталога оставляем выбор инструмента модели.
+    if "таблиц" in text and not re.search(
+        r"\b(?:заказ\w*|покупк\w*|мо(?:и|их|им|ими) курс\w*|купленн\w* курс\w*)\b", text
+    ):
+        return False
+
     all_orders = any(w in text for w in ("всем", "все ", "моих курс", "моим курс", "моих заказ", "остальн"))
     return all_orders and ("сертификат" in text or "таблиц" in text or "сэкономил" in text)
